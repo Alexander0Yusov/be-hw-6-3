@@ -5,11 +5,13 @@ import {
 import { addDays } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
 
-import { Column, Entity, JoinColumn, OneToMany, OneToOne } from 'typeorm';
+import { Column, Entity, OneToMany, OneToOne } from 'typeorm';
 import { BaseDomainEntity } from 'src/core/base-domain-entity/base-domain-entity';
 import { EmailConfirmation } from './email-confirmation.entity';
 import { PasswordRecovery } from './password-recovery.entity';
 import { Session } from '../session/session.entity';
+import { Comment } from 'src/modules/bloggers-platform/domain/comment/comment.entity';
+import { Like } from 'src/modules/bloggers-platform/domain/like/like.entity';
 
 export const loginConstraints = {
   minLength: 3,
@@ -48,6 +50,14 @@ export class User extends BaseDomainEntity {
 
   @OneToMany((type) => Session, (s) => s.user)
   public sessions: Session[];
+
+  @OneToMany((type) => Comment, (c) => c.user, { cascade: true })
+  public comments: Comment[];
+
+  @OneToMany((type) => Like, (l) => l.user, {
+    cascade: true,
+  })
+  public likes: Like[];
 
   static createInstance(dto: CreateUserDomainDto): User {
     const user = new this();

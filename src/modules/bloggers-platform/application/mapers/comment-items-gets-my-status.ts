@@ -4,11 +4,11 @@ import { LikeDbDto } from '../../dto/like/like-db.dto';
 
 export const commentItemsGetsMyStatus = (
   comments: CommentViewDto[],
-  likes: LikeDbDto[],
+  likes: Like[],
 ): CommentViewDto[] => {
   const updatedComments = comments.map((comment) => {
     const currentLike = likes.find(
-      (like) => like.parent_id.toString() === comment.id,
+      (like) => like.commentId!.toString() === comment.id,
     );
 
     if (currentLike) {

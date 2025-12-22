@@ -32,12 +32,14 @@ export class CreateCommentUseCase
     await this.postsQueryRepository.findByIdOrNotFoundFail(postId);
     // const user = await this.usersQueryRepository.findByIdOrNotFoundFail(userId);
 
-    const commentId = await this.commentsRepository.create({
+    const newComment = Comment.createInstance({
       content: dto.content,
-      user_id: Number(userId),
-      post_id: Number(postId),
+      userId: Number(userId),
+      postId: Number(postId),
     });
 
-    return commentId.toString();
+    const comment = await this.commentsRepository.save(newComment);
+
+    return comment.id.toString();
   }
 }

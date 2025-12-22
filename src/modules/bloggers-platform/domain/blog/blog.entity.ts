@@ -19,7 +19,9 @@ export class Blog extends BaseDomainEntity {
   @Column({ type: 'boolean', default: false })
   isMembership: boolean;
 
-  @OneToMany(() => Post, (p) => p.blog)
+  @OneToMany(() => Post, (p) => p.blog, {
+    cascade: true,
+  })
   posts: Post[];
 
   static createInstance(dto: BlogInputDto): Blog {

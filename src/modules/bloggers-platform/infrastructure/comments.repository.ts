@@ -1,38 +1,29 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { CommentDbDto } from '../dto/comment/comment-db.dto';
 import { CommentViewDto } from '../dto/comment/comment-view.dto';
 import { LikeStatus } from '../domain/like/like.entity';
 import { CommentUpdateDto } from '../dto/comment/comment-update.dto';
+import { Comment } from '../domain/comment/comment.entity';
 
 @Injectable()
 export class CommentsRepository {
-  constructor(@InjectDataSource() private dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private dataSource: DataSource,
 
-  async create(dto: Partial<CommentDbDto>): Promise<number> {
-    const result = await this.dataSource.query(
-      `
-  INSERT INTO comments (content, user_id, post_id)
-  VALUES($1, $2, $3)
-  RETURNING id
-      `,
-      [dto.content, dto.user_id, dto.post_id],
-    );
+    @InjectRepository(Comment)
+    private readonly commentRepo: Repository<Comment>,
+  ) {}
 
-    return result[0].id;
+  async save(comment: Comment): Promise<Comment> {
+    return await this.commentRepo.save(comment);
   }
 
-  async update(dto: CommentUpdateDto, id: string): Promise<CommentDbDto> {
-    const [comment] = await this.dataSource.query(
-      `
-    UPDATE comments
-    SET content = $2,
-    updated_at = NOW()
-    WHERE id = $1;
-    `,
-      [Number(id), dto.content],
-    );
+  async findById(id: string): Promise<Comment> {
+    const comment = await this.commentRepo.findOne({
+      where: { id: Number(id) },
+    });
 
     if (!comment) {
       throw new NotFoundException(`Comment with id ${id} not found`);
@@ -41,23 +32,7 @@ export class CommentsRepository {
     return comment;
   }
 
-  async findById(id: string): Promise<CommentDbDto> {
-    const [comment] = await this.dataSource.query(
-      `
-    SELECT *
-    FROM comments c
-    WHERE c.id = $1
-    `,
-      [Number(id)],
-    );
-
-    if (!comment) {
-      throw new NotFoundException(`Comment with id ${id} not found`);
-    }
-
-    return comment;
-  }
-
+  // пора снести с 20/12/25
   async findByIdOrNotFoundFail(id: string): Promise<CommentViewDto> {
     const [comment] = await this.dataSource.query(
       `
@@ -100,14 +75,8 @@ GROUP BY c.id, c.content, c.user_id, c.created_at, u.login;
     };
   }
 
-  async findByIdAndDelete(id: string): Promise<void> {
-    await this.dataSource.query(
-      `
-    DELETE FROM comments
-    WHERE id = $1;
-    `,
-      [Number(id)],
-    );
+  async findByIdAndDelete(comment: Comment): Promise<void> {
+    await this.commentRepo.remove(comment);
   }
 }
 

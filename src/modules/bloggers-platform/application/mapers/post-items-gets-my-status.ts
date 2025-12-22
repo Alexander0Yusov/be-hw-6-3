@@ -4,11 +4,11 @@ import { PostViewDto } from '../../dto/post/post-view.dto';
 
 export const postItemsGetsMyStatus = (
   posts: PostViewDto[],
-  likes: LikeDbDto[],
+  likes: Like[],
 ): PostViewDto[] => {
   const updatedPosts = posts.map((post) => {
     const currentLike = likes.find(
-      (like) => like.parent_id.toString() === post.id,
+      (like) => like.postId!.toString() === post.id,
     );
 
     if (currentLike) {

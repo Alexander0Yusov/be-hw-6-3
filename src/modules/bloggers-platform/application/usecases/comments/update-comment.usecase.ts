@@ -25,8 +25,9 @@ export class UpdateCommentUseCase
   }: UpdateCommentCommand): Promise<void> {
     const comment = await this.commentsRepository.findById(commentId);
 
-    if (comment.user_id === Number(userId)) {
-      await this.commentsRepository.update(dto, commentId);
+    if (comment.userId === Number(userId)) {
+      comment.update(dto);
+      await this.commentsRepository.save(comment);
     } else {
       throw new DomainException({
         code: DomainExceptionCode.Forbidden,

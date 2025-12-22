@@ -29,10 +29,10 @@ export class CommentViewDto {
       id: comment.id.toString(),
       content: comment.content,
       commentatorInfo: {
-        userId: comment.user_id.toString(),
-        userLogin: comment.login.toString(),
+        userId: comment.userId.toString(),
+        userLogin: comment.login,
       },
-      createdAt: comment.created_at.toISOString(),
+      createdAt: comment.createdAt.toISOString(),
       likesInfo: {
         likesCount: comment.likesCount,
         dislikesCount: comment.dislikesCount,

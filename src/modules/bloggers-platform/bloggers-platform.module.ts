@@ -56,7 +56,10 @@ export const CommandHandlers = [
 ];
 
 @Module({
-  imports: [UserAccountsModule, TypeOrmModule.forFeature([Blog, Post])],
+  imports: [
+    UserAccountsModule,
+    TypeOrmModule.forFeature([Blog, Post, Comment, Like]),
+  ],
   controllers: [
     BlogsController,
     PostsController,

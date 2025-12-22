@@ -1,4 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { ParentEntityType } from 'src/modules/bloggers-platform/domain/like/like.entity';
 import { LikeInputDto } from 'src/modules/bloggers-platform/dto/like/like-input.dto';
 import { LikesRepository } from 'src/modules/bloggers-platform/infrastructure/likes.repository';
 import { PostsRepository } from 'src/modules/bloggers-platform/infrastructure/posts.repository';
@@ -31,7 +32,7 @@ export class UpdatepostLikeStatusUseCase
     await this.likesRepository.createOrUpdate(
       parentId,
       userId,
-      'post',
+      ParentEntityType.Post,
       dto.likeStatus,
     );
   }

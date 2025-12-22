@@ -1,4 +1,16 @@
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToOne,
+  Unique,
+} from 'typeorm';
 import { LikeForArrayViewDto } from '../../dto/like/like-for-array-view.dto';
+import { Post } from '../post/post.entity';
+import { Comment } from '../comment/comment.entity';
+import { BaseDomainEntity } from 'src/core/base-domain-entity/base-domain-entity';
+import { User } from 'src/modules/user-accounts/domain/user/user.entity';
 
 export enum LikeStatus {
   Like = 'Like',
@@ -6,26 +18,50 @@ export enum LikeStatus {
   None = 'None',
 }
 
-// @Schema({ timestamps: true })
-export class Like {
-  // @Prop({ type: String, enum: LikeStatus, required: true })
+export enum ParentEntityType {
+  Post = 'Post',
+  Comment = 'Comment',
+}
+
+@Entity()
+@Unique('uniq_post_like', ['userId', 'postId'])
+@Unique('uniq_comment_like', ['userId', 'commentId'])
+export class Like extends BaseDomainEntity {
+  @Column({
+    type: 'enum',
+    enum: LikeStatus,
+  })
   status: LikeStatus;
 
-  // @Prop({ type: Types.ObjectId, required: true, ref: 'User' })
-  authorId: any; // Types.ObjectId;
+  @Column({
+    type: 'enum',
+    enum: ParentEntityType,
+  })
+  parentEntity: ParentEntityType;
 
-  // @Prop({ type: Types.ObjectId, required: true, refPath: 'parentModel' })
-  parentId: any; // Types.ObjectId;
+  //
+  @ManyToOne(() => User, (u) => u.likes, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'userId' })
+  user: User;
 
-  // расшифровка двойной ссылки на две коллекции refPath: 'parentModel'
-  // @Prop({ type: String, required: true, enum: ['Post', 'Comment'] })
-  parentModel: 'Post' | 'Comment';
+  @Column()
+  userId: number;
 
-  // @Prop({ type: String, required: true })
-  login: string;
+  //
+  @ManyToOne(() => Post, (p) => p.likes, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'postId' })
+  post: Post;
 
-  createdAt: Date;
-  updatedAt: Date;
+  @Column({ nullable: true })
+  postId: number | null;
+
+  //
+  @ManyToOne(() => Comment, (c) => c.likes, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'commentId' })
+  comment: Comment;
+
+  @Column({ nullable: true })
+  commentId: number | null;
 
   // static mapToView(like: LikeDocument): LikeForArrayViewDto {
   //   return {

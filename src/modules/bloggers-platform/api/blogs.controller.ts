@@ -42,23 +42,19 @@ export class BlogsController {
     @Query() query: GetPostsQueryParams,
     @ExtractUserIfExistsFromRequest() user: UserContextDto,
   ): Promise<PaginatedViewDto<PostViewDto[]>> {
-    console.log(666666666, id, user);
-
     const posts = await this.postsQueryRepository.getAll(query, id);
 
-    console.log(77777, posts);
+    if (user?.id) {
+      const postIds = posts.items.map((post) => Number(post.id));
 
-    // if (user?.id) {
-    //   const postIds = posts.items.map((post) => Number(post.id));
+      const likes = await this.likesQueryRepository.getMyLikesForPostsIds(
+        postIds,
+        user.id,
+      );
 
-    //   const likes = await this.likesQueryRepository.getMyLikesForPostsIds(
-    //     postIds,
-    //     user.id,
-    //   );
-
-    //   const updatedItems = postItemsGetsMyStatus(posts.items, likes);
-    //   posts.items = updatedItems;
-    // }
+      const updatedItems = postItemsGetsMyStatus(posts.items, likes);
+      posts.items = updatedItems;
+    }
 
     return posts;
   }

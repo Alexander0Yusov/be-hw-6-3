@@ -20,9 +20,9 @@ export class DeleteCommentUseCase
     //делаем запрос, убеждаемся что удаляет автор
     const comment = await this.commentsRepository.findById(commentId);
 
-    if (comment.user_id === Number(userId)) {
+    if (comment.userId === Number(userId)) {
       // делаем удаление комментария
-      await this.commentsRepository.findByIdAndDelete(commentId);
+      await this.commentsRepository.findByIdAndDelete(comment);
     } else {
       throw new DomainException({
         code: DomainExceptionCode.Forbidden,

@@ -1,6 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DomainExceptionCode } from 'src/core/exceptions/domain-exception-codes';
 import { DomainException } from 'src/core/exceptions/domain-exceptions';
+import { ParentEntityType } from 'src/modules/bloggers-platform/domain/like/like.entity';
 import { LikeInputDto } from 'src/modules/bloggers-platform/dto/like/like-input.dto';
 import { CommentsRepository } from 'src/modules/bloggers-platform/infrastructure/comments.repository';
 import { LikesRepository } from 'src/modules/bloggers-platform/infrastructure/likes.repository';
@@ -33,7 +34,7 @@ export class UpdateCommentLikeStatusUseCase
     await this.likesRepository.createOrUpdate(
       parentId,
       userId,
-      'comment',
+      ParentEntityType.Comment,
       dto.likeStatus,
     );
   }

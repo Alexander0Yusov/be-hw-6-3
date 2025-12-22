@@ -80,19 +80,17 @@ export class PostsController {
   ): Promise<PaginatedViewDto<PostViewDto[]>> {
     const posts = await this.postsQueryRepository.getAll(query);
 
-    console.log(22222222222);
+    if (user?.id) {
+      const postIds = posts.items.map((post) => Number(post.id));
 
-    // if (user?.id) {
-    //   const postIds = posts.items.map((post) => Number(post.id));
+      const likes = await this.likesQueryRepository.getMyLikesForPostsIds(
+        postIds,
+        user.id,
+      );
 
-    //   const likes = await this.likesQueryRepository.getMyLikesForPostsIds(
-    //     postIds,
-    //     user.id,
-    //   );
-
-    //   const updatedItems = postItemsGetsMyStatus(posts.items, likes);
-    //   posts.items = updatedItems;
-    // }
+      const updatedItems = postItemsGetsMyStatus(posts.items, likes);
+      posts.items = updatedItems;
+    }
 
     return posts;
   }
@@ -108,7 +106,10 @@ export class PostsController {
       new CreateCommentCommand(body, id, user.id),
     );
 
-    return await this.commentsQueryRepository.findByIdOrNotFoundFail(commentId);
+    const ff =
+      await this.commentsQueryRepository.findByIdOrNotFoundFail(commentId);
+
+    return ff;
   }
 
   @Put(':id/like-status')

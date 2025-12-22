@@ -99,8 +99,6 @@ export class SaBlogsController {
     @Param('id') id: string,
     @Query() query: GetPostsQueryParams,
   ): Promise<PaginatedViewDto<BlogViewDto[]>> {
-    console.log(8888888);
-
     return await this.queryBus.execute(new GetPostsByBlogIdQuery(query, id));
   }
 

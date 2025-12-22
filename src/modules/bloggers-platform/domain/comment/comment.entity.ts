@@ -1,40 +1,44 @@
 import { CommentatorInfo } from './commentator-info';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
+import { BaseDomainEntity } from 'src/core/base-domain-entity/base-domain-entity';
+import { User } from 'src/modules/user-accounts/domain/user/user.entity';
+import { Post } from '../post/post.entity';
+import { Like } from '../like/like.entity';
 import { CreateCommentDomainDto } from '../../dto/comment/create-comment-domain';
+import { CommentUpdateDto } from '../../dto/comment/comment-update.dto';
 
-// @Schema({ timestamps: true })
-export class Comment {
-  // @Prop({ type: String, required: true })
+@Entity()
+export class Comment extends BaseDomainEntity {
+  @Column()
   content: string;
 
-  // @Prop({ type: CommentatorInfoSchema })
-  commentatorInfo: CommentatorInfo;
+  @OneToMany((type) => Like, (l) => l.comment)
+  likes: Like[];
 
-  // @Prop({ type: Types.ObjectId, required: true })
-  postId: any; //Types.ObjectId;
+  @ManyToOne(() => Post, (p) => p.comments, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'postId' })
+  post: Post;
 
-  // @Prop({ type: Number, required: true })
-  likeCount: number;
+  @Column()
+  postId: number;
 
-  // @Prop({ type: Number, required: true })
-  dislikeCount: number;
+  @ManyToOne(() => User, (u) => u.comments, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'userId' })
+  user: User;
 
-  createdAt: Date;
-  updatedAt: Date;
+  @Column()
+  userId: number;
 
-  updateContent(newContent: string) {
-    this.content = newContent;
+  static createInstance(dto: CreateCommentDomainDto): Comment {
+    const comment = new this();
+    comment.content = dto.content;
+    comment.userId = dto.userId;
+    comment.postId = dto.postId;
+    comment.likes = [];
+    return comment;
   }
 
-  updateLikesCounters(likes: number, dislikes: number) {
-    this.likeCount = likes;
-    this.dislikeCount = dislikes;
+  update(dto: CommentUpdateDto) {
+    this.content = dto.content;
   }
-
-  //   static mapToView(like: Like) {
-  //     return {
-  //       addedAt: like.createdAt.toISOString(),
-  //       userId: like.authorId.toString(),
-  //       login: like.login,
-  //     };
-  //   }
 }

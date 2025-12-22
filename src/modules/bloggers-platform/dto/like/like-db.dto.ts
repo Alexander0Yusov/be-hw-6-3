@@ -3,10 +3,12 @@ import { LikeStatus } from '../../domain/like/like.entity';
 export type ParentKind = 'post' | 'comment';
 
 export type LikeDbDto = {
-  user_id: number;
-  parent_id: number;
-  parent_type: ParentKind;
+  userId: number;
+  parentId: number;
+  parentEntity: ParentKind;
   status: LikeStatus;
-  created_at: Date;
-  updated_at: Date;
+  createdAt: Date;
+  updatedAt: Date;
 };
+
+// не нужен тип
